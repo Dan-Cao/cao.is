@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Stretch Goals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday gym tool, read at arm's length between sets
+   IDEA a laminated gym card: warm side and cool side
+   PICTURE the move list itself, big tappable rows
+   COLOUR always light: white ground, near-black ink, ember orange for warm-up, ice blue for cooldown
+   TYPE Barlow Condensed (gym signage) + Barlow
+   LAYOUT one narrow column for the Fold cover screen; same column centred on wider screens */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--mute:#5c5c5c;--line:#e6e6e6;--soft:#f6f5f3;--warm:#e8521c;--warm-bg:#fff1ea;--cool:#1d63d6;--cool-bg:#eaf2ff;--acc:var(--warm);--acc-bg:var(--warm-bg)}
+body.cool{--acc:var(--cool);--acc-bg:var(--cool-bg)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px}
+h1{font-size:30px;font-weight:700}
+h1 i{font-style:normal;color:var(--acc);transition:color .2s}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0 12px}
+.tab{min-height:44px;border:0;border-radius:10px;background:var(--soft);font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;cursor:pointer}
+.tab[aria-selected=true].w{background:var(--warm);color:#fff}
+.tab[aria-selected=true].c{background:var(--cool);color:#fff}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bar"><h1>Stretch <i>Goals</i></h1></div>
+    <div class="tabs" role="tablist">
+      <button class="tab w" role="tab" id="t-warm" aria-selected="true" aria-controls="p-warm">Warm-up</button>
+      <button class="tab c" role="tab" id="t-cool" aria-selected="false" aria-controls="p-cool">Cooldown</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding-bottom:40px}
+.ask{margin:18px 0 6px;font-size:15px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.day{min-height:64px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;display:grid;place-items:center;line-height:1}
+.day b{font-family:"Barlow Condensed",sans-serif;font-size:30px}
+.day span{font-size:13px;color:var(--mute)}
+.day[aria-pressed=true]{border-color:var(--warm);background:var(--warm-bg)}
+.day[aria-pressed=true] b{color:var(--warm)}
+.rule{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--acc-bg);font-size:15px}
+.rule strong{color:var(--acc)}
+.empty{margin:28px 0;padding:22px 16px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--mute)}
+section.grp{margin-top:22px}
+h2{font-size:24px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h2 small{font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap}
+h3{font-size:19px;font-weight:600;color:var(--mute);margin:14px 0 2px}
+.sub{margin:4px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<main class="wrap">
+  <div id="p-warm" role="tabpanel" aria-labelledby="t-warm">
+    <p class="ask">Which workout today?</p>
+    <div class="days" id="days"></div>
+    <div id="warmList"><div class="empty">Pick a workout to see its moves</div></div>
+  </div>
+  <div id="p-cool" role="tabpanel" aria-labelledby="t-cool" hidden></div>
+</main>
+
+<style>
+.mv{border-bottom:1px solid var(--line)}
+.mv summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;cursor:pointer}
+.mv summary::-webkit-details-marker{display:none}
+.mv .nm{flex:1;font-size:18px;font-weight:600;line-height:1.25}
+.mv .chev{flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .2s}
+.mv .chev::before{content:"";width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-2px) rotate(45deg)}
+.mv[open] .chev{transform:rotate(180deg);background:var(--acc-bg)}
+.cue{padding:0 2px 14px}
+.cue ul{margin:0;padding-left:20px}
+.cue li{margin:3px 0}
+.guess{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.demo{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:40px;padding:0 14px;border-radius:20px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+footer{margin-top:28px;font-size:13px;color:var(--mute)}
+</style>
+
+<script>
+{
+const B='https://products.mindpumpmedia.com/products/maps-prime/categories/';
+const CHECK='Branded move: check the demo for the exact setup.';
+// [name, link path, cues[], guess?]
+const M={
+dislocates:['Shoulder Dislocates','89632/posts/232455',['Wide grip on a dowel or band, arms straight','Sweep overhead and behind, then back','Ribs down; narrow the grip as you loosen up']],
+needle:['Threading the Needle','89637/posts/500052',['On all fours, hips over knees','Reach one arm under you; shoulder and temple to the floor','Then open that arm to the ceiling, eyes following the hand']],
+shoulderDog:['Shoulder Dog','89632/posts/500054',[CHECK],1],
+handcuffs:['Handcuffs','89632/posts/500058',['Hands behind your lower back, as if cuffed','Lift the hands away, squeezing shoulder blades down and back','Slow and controlled; no shrugging'],1],
+handcuffsRot:['Handcuffs to Rotation','89632/posts/500064',['Start as Handcuffs','Add the rotation from the demo, slowly',CHECK],1],
+tensionPress:['Out/In Tension Shoulder Press','89632/posts/232461',['Light dowel or band','Outward: pull hands apart as you press overhead','Inward: squeeze hands together as you press','Ribs down, slow tempo'],1],
+redRow:['Red Row','89632/posts/232453',[CHECK],1],
+wallCircles:['Wall Circles','89632/posts/500100',['Keep contact with the wall as the arm traces a big, slow circle','Ribs down, neck relaxed','Small range first, then go bigger'],1],
+cobra:['Prone Cobra','89632/posts/500104',['Face down, arms by sides, palms down','Lift chest, squeeze shoulder blades, thumbs rotate out','Chin tucked; pause 2–3 s each rep']],
+catCow:['Cat Cow','89637/posts/232475',['On all fours','Exhale: round the spine one segment at a time','Inhale: arch, chest forward, look up slightly']],
+lizardRot:['Lizard with Rotation','89637/posts/232464',['Deep lunge, both hands inside the front foot','Reach the inside arm to the ceiling, rotating through the mid-back','Back knee up or down; switch sides']],
+armbar:['Shoulder Armbars w/ Extension','89637/posts/232465',['On your back, light kettlebell pressed straight up','Roll away from the bell, top leg crossing over','Arm stays vertical, eyes on the bell','Extension part: follow the demo'],1],
+proneScorp:['Prone Scorpion','89637/posts/232466',['Face down, arms out in a T','Lift one leg, bend the knee, reach the foot toward the opposite hand','Chest stays down; alternate sides']],
+supineScorp:['Supine Scorpion','89637/posts/232467',['On your back, arms out in a T','Swing one straight leg across toward the opposite hand','Shoulders stay on the floor; alternate']],
+tflBow:['TFL Bow','89637/posts/232482',['Stand, cross one leg behind the other','Push the back-leg hip out and bow the torso away, arm overhead','Feel it along the side of the hip'],1],
+wipers:['Supine Windshield Wipers','89637/posts/232469',['On your back, knees bent, feet wide','Drop both knees to one side, then the other','Shoulders stay down; move slowly']],
+quadruped:['Quadruped','89637/posts/232480',['Hands under shoulders, knees under hips','Brace and reach the opposite arm and leg long','Hips stay square; no twisting'],1],
+froggers:['Froggers','89638/posts/232484',['On all fours, knees wide, feet out like a frog','Rock hips back toward heels and forward again','Flat back; ease into the range'],1],
+nn:['90-90','89638/posts/232493',['Sit with both knees bent to 90°','Tall chest; lean over the front shin','Rotate the knees to switch sides, hands-free if you can']],
+rollLizard:['Rolling Lizard','89638/posts/232489',['Start in a lizard lunge','Roll the front knee out onto the edge of the foot, then back','Slow, small range first'],1],
+legSwings:['Leg Swings','89638/posts/232486',['Hold a support, stand tall','Swing front to back, then side to side','Build the range gradually']],
+heelWalks:['Heel Walks','89638/posts/232503',['Toes up, walk on your heels','Short steps, tall posture','Feel the front of the shins work']],
+waiter:['Waiter Bow','89638/posts/232500',['Hands on hips or behind head, soft knees','Hinge the hips back with a flat back','Stand up by squeezing the glutes']],
+climbers:['Mountain Climbers','89638/posts/232497',['Strong plank, hands under shoulders','Drive knees toward the chest, alternating','Controlled pace, hips level']],
+buttKicks:['Butt Kicks','89638/posts/232502',['Jog lightly on the spot or forward','Heels toward glutes','Stay tall, quick light feet']],
+runnerRot:['Kneeling Runner w/ Rotation','89638/posts/232506',['Half-kneeling lunge','Squeeze the back glute to open the hip flexor','Rotate toward the front leg, arm reaching up; switch']]
+};
+const WU=[
+ {z:'Upper body',w:[['dislocates','needle','shoulderDog'],['handcuffs','handcuffsRot','tensionPress'],['redRow','wallCircles','cobra']]},
+ {z:'Trunk',w:[['catCow','lizardRot','armbar'],['proneScorp','supineScorp','needle'],['tflBow','wipers','quadruped']]},
+ {z:'Lower body',w:[['froggers','nn','rollLizard'],['legSwings','heelWalks','waiter'],['climbers','buttKicks','runnerRot']]}
+];
+const ROLL=['Roll slowly; pause on tender spots','Breathe out and let the area soften','Hold each spot at least 20 s'];
+const C=[
+ {h:'Tension poses',note:'Pick 1–3 in total',time:'10–20 s × 1–3',sub:'Push actively into the end range rather than relaxing.',items:[
+  ['Downward Facing Dog','89639/posts/232513',['Hands shoulder-width, push the floor away','Hips high, heels toward the floor','Squeeze everything; hold the tension']],
+  ['Upward Facing Dog','89639/posts/232514',['Hips low, arms straight','Chest through, shoulders away from ears','Glutes and quads tight']],
+  ['Handcuff Pancakes with Rotation','89639/posts/232515',[CHECK],1],
+  ['Side Lunge Windmill','89639/posts/232516',['Wide side lunge','One hand to the floor, other arm reaching up','Rotate the chest open toward the top hand'],1],
+  ['Wrestlers Bridge','89639/posts/232517',['Loads the neck: build up very gradually',CHECK],1],
+  ['Tension Gekko','89639/posts/232518',[CHECK],1],
+  ['Quadruped Wrist Rotation','89639/posts/232519',['On all fours','Turn the hands so fingers point back toward the knees','Shift weight gently; try a few angles']],
+  ['Side Kick Tension Pose','89639/posts/232520',[CHECK],1],
+  ['Internal Hip Rotation','89639/posts/232521',['Knees bent, feet wider than hips','Drop one knee inward toward the floor','Actively pull it down; switch sides']],
+  ['Golfers Stretch with Internal Rotation','89639/posts/232523',[CHECK],1]
+ ]},
+ {h:'Foam rolling',note:'Optional',time:'20 s+ each',groups:[
+  ['Upper body',[['Scapular','89655/posts/232531'],['Mid Back','89655/posts/232533'],['Vertical','89655/posts/232535',['Lie lengthwise on the roller along the spine','Arms out wide; let the chest open','Breathe slowly']],['Horizontal','89655/posts/232537',['Roller across the upper back, hands behind head','Extend back over it, segment by segment','Keep the ribs down']]]],
+  ['Trunk',[['Piriformis','180717/posts/545681'],['Hip Flexor','180717'],['Adductor','180717/posts/545685'],['Mid Back','180717/posts/545686'],['Vertical','180717/posts/545688'],['Horizontal','180717/posts/545690']]],
+  ['Lower body',[['IT','89656/posts/232540'],['Piriformis','89656/posts/232543'],['Adductors','89656/posts/232545'],['Hamstrings','89656/posts/232549'],['Quads','89656/posts/232550'],['Calves','89656/posts/232552']]]
+ ]},
+ {h:'Static stretching',note:'Optional',time:'20 s+ each',groups:[
+  ['Upper body',[
+   ['Deep Lat Stretch','89658/posts/232554',['Hands on a bench or rack, hinge and sink the chest down','Hips back, arms long','Breathe into the side of the ribs']],
+   ['Side Kick Tension Pose','89639/posts/232520',[CHECK],1],
+   ['Light Dumbbell Fly','89658/posts/232560',['Very light dumbbells, lie on a bench','Lower wide and let the chest stretch at the bottom','Hold the bottom position']],
+   ['Dumbbell Hangs','89658/posts/232561',['Hang from a bar or hold heavy dumbbells at your sides','Relax the shoulders and let them pull long'],1],
+   ['1 Arm Weighted Tricep Stretch','89658/posts/232562',['Light dumbbell behind the head, elbow up','Let the weight sink the hand down the back','Keep the ribs down']],
+   ['Anchored Bicep Stretch','89658/posts/232564',['Hand on a post or rack behind you, arm straight','Turn the body away until the bicep stretches']],
+   ['Arm to Side Pronated Bicep Stretch','89658/posts/232565',['Arm out to the side, palm turned down and back','Anchor the hand and turn away gently'],1]
+  ]],
+  ['Trunk',[
+   ['Ball Crucifixion','89659/posts/232566',['Lie back over a stability ball, arms out wide','Let the chest and shoulders open','Relax the neck'],1],
+   ['Supine Twist Stretch','89659/posts/545693',['On your back, drop bent knees to one side','Opposite shoulder stays down','Look away from the knees']],
+   ['Wide Stance Hamstring Stretch','89659/posts/545695',['Feet wide, legs straight','Hinge forward with a flat back','Walk the hands down and hold']],
+   ['Static Pigeon','89659/posts/545696',['Front shin across, back leg long','Square the hips','Fold over the front leg and hold']]
+  ]],
+  ['Lower body',[
+   ['Deep Quad Stretch','89660/posts/232567',['Kneeling or lying, pull the heel toward the glute','Tuck the pelvis to deepen it']],
+   ['One Leg Hurdlers Stretch','89660/posts/232568',['Seated, one leg straight, other foot to the inner thigh','Fold over the straight leg, flat back']],
+   ['Kneeling Elevated Runners Stretch','89660/posts/232569',['Half-kneeling, back foot up on a bench','Squeeze the back glute and shift forward']],
+   ['Kneeling Hip & Ham','89660/posts/232570',['Half-kneeling, then shift back over the straight front leg','Rock between hip flexor and hamstring'],1]
+  ]]
+ ]}
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mv=(name,path,cues,guess)=>`<details class="mv"><summary><span class="nm">${esc(name)}</span><span class="chev" aria-hidden="true"></span></summary><div class="cue">${cues?`<ul>${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${guess?'<p class="guess">Cue is a best guess. Confirm with the demo.</p>':''}<a class="demo" href="${B+path}" target="_blank" rel="noopener">Watch demo ↗</a></div></details>`;
+
+const days=document.getElementById('days'),warm=document.getElementById('warmList');
+days.innerHTML=[1,2,3].map(n=>`<button class="day" id="d${n}" aria-pressed="false" data-n="${n}"><span>Workout</span><b>${n}</b></button>`).join('');
+const showDay=n=>{
+ for(const b of days.children)b.setAttribute('aria-pressed',String(b.dataset.n==n));
+ warm.innerHTML=`<p class="rule"><strong>Pick 1 per group.</strong> 1–3 min each, easy effort. Not a workout.</p>`+
+  WU.map(g=>`<section class="grp"><h2>${g.z}<small>1–3 min</small></h2>${g.w[n-1].map(k=>{const m=M[k];return mv(m[0],m[1],m[2],m[3])}).join('')}</section>`).join('');
+};
+days.addEventListener('click',e=>{const b=e.target.closest('.day');if(b)showDay(+b.dataset.n)});
+
+document.getElementById('p-cool').innerHTML=`<p class="rule"><strong>1–3 tension poses.</strong> Rolling and stretching optional. Low effort.</p>`+
+ C.map(s=>`<section class="grp"><h2>${s.h}<small>${s.time}</small></h2><p class="sub">${s.note}${s.sub?'. '+s.sub:''}</p>${
+  s.items?s.items.map(i=>mv(i[0],i[1],i[2],i[3])).join(''):s.groups.map(([gz,list])=>`<h3>${gz}</h3>${list.map(i=>mv(i[0],i[1],i[2]||(s.h==='Foam rolling'?ROLL:null),i[3])).join('')}`).join('')
+ }</section>`).join('')+'<footer>Hold times from the programme guide. Demo links need a login and a signal.</footer>';
+
+const tabs={warm:document.getElementById('t-warm'),cool:document.getElementById('t-cool')};
+const setTab=t=>{
+ for(const k in tabs){tabs[k].setAttribute('aria-selected',String(k===t));document.getElementById('p-'+k).hidden=k!==t}
+ document.body.classList.toggle('cool',t==='cool');scrollTo(0,0);
+};
+tabs.warm.onclick=()=>setTab('warm');tabs.cool.onclick=()=>setTab('cool');
+}
+</script>
+</body>
+</html>
