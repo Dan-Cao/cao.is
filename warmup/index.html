@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-band-192.png">
+<link rel="apple-touch-icon" href="icon-band-192.png">
+<meta name="apple-mobile-web-app-title" content="Stretch Goals">
 <title>Stretch Goals</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,7 +193,7 @@ days.addEventListener('click',e=>{const b=e.target.closest('.day');if(b)showDay(
 document.getElementById('p-cool').innerHTML=`<p class="rule"><strong>1–3 tension poses.</strong> Rolling and stretching optional. Low effort.</p>`+
  C.map(s=>`<section class="grp"><h2>${s.h}<small>${s.time}</small></h2><p class="sub">${s.note}${s.sub?'. '+s.sub:''}</p>${
   s.items?s.items.map(i=>mv(i[0],i[1],i[2],i[3])).join(''):s.groups.map(([gz,list])=>`<h3>${gz}</h3>${list.map(i=>mv(i[0],i[1],i[2]||(s.h==='Foam rolling'?ROLL:null),i[3])).join('')}`).join('')
- }</section>`).join('')+'<footer>Hold times from the programme guide. Demo links need a login and a signal.</footer>';
+ }</section>`).join('')+'<footer>Hold times from the programme guide. Works offline once installed; demo links need a login and a signal.</footer>';
 
 const tabs={warm:document.getElementById('t-warm'),cool:document.getElementById('t-cool')};
 const setTab=t=>{
@@ -197,6 +201,11 @@ const setTab=t=>{
  document.body.classList.toggle('cool',t==='cool');scrollTo(0,0);
 };
 tabs.warm.onclick=()=>setTab('warm');tabs.cool.onclick=()=>setTab('cool');
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 </script>
 </body>
